@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `garmin summary`: Markdown health rollup (30 days vs prior 90-day baseline).
+- `garmin mcp`: dependency-free, read-only MCP server with row and time limits.
+- Analysis views (`v_daily_summary`, `v_activity_summary`, `v_daily_wellness`),
+  applied as TEMP views so the database file is never modified.
+- `scripts/nightly_sync.ps1` for scheduled extraction and summary refresh.
+
 ## [2.0.3] - 2026-02-24
 
 ### Fixed

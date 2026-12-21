@@ -155,6 +155,29 @@ garmin info --db-path ~/my-garmin-data.db
 
 Next `garmin extract` will start from 2024-12-21 (the day after the maximum date, 2024-12-20), ensuring all data types are updated.
 
+### Analysis and AI Assistants
+
+Read-only tools for exploring the data, safe to hand to an AI assistant:
+
+```bash
+# Markdown rollup: last 30 days vs the prior 90-day baseline, last 7 days, workouts
+garmin summary --db-path garmin_data.db --output summary.md
+
+# Read-only MCP server over stdio (tools: query, describe_database,
+# daily_summary, health_summary)
+garmin mcp --db-path garmin_data.db
+```
+
+- Connections open the database in SQLite read-only mode with `query_only` on and
+  `ATTACH` blocked, so nothing can modify the file.
+- Queries return at most 500 rows by default (5,000 max) and time out after 30 seconds.
+- Analysis views (`v_daily_summary`, `v_activity_summary`, `v_daily_wellness`) are
+  created as TEMP views per connection from `garmin_health_data/insights/views.sql`.
+- Register with Claude Code:
+  `claude mcp add --scope user garmin -- garmin mcp --db-path /path/to/garmin_data.db`.
+- `scripts/nightly_sync.ps1` re-extracts the last few days and refreshes the summary;
+  schedule it with Windows Task Scheduler.
+
 ### Example Workflow
 
 ```bash
