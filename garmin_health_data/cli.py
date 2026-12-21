@@ -420,5 +420,62 @@ def verify(db_path: str):
     click.echo()
 
 
+@cli.command()
+@click.option(
+    "--db-path",
+    type=click.Path(exists=True),
+    default="garmin_data.db",
+    help="Path to SQLite database file.",
+)
+@click.option(
+    "--output",
+    type=click.Path(),
+    default=None,
+    help="Write the Markdown summary to this file instead of stdout.",
+)
+def summary(db_path: str, output: Optional[str]):
+    """
+    Write a Markdown health summary (last 30 days vs prior 90-day baseline).
+    """
+    from garmin_health_data.insights.readonly import connect_readonly
+    from garmin_health_data.insights.rollup import build_summary
+
+    conn = connect_readonly(db_path)
+    try:
+        text = build_summary(conn)
+    finally:
+        conn.close()
+    if output:
+        out_path = Path(output).expanduser()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
+        tmp_path.write_text(text, encoding="utf-8")
+        tmp_path.replace(out_path)
+        click.echo(f"Summary written to {out_path}.")
+    else:
+        click.echo(text)
+
+
+@cli.command()
+@click.option(
+    "--db-path",
+    type=click.Path(exists=True),
+    default="garmin_data.db",
+    help="Path to SQLite database file.",
+)
+def mcp(db_path: str):
+    """
+    Run a read-only MCP server over stdio for AI assistants.
+    """
+    import io
+    import sys
+
+    from garmin_health_data.insights.mcp_server import GarminMCPServer
+
+    stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
+    stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="\n")
+    GarminMCPServer(db_path).serve(stdin, stdout)
+
+
 if __name__ == "__main__":
     cli()

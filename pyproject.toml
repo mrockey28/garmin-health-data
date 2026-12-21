@@ -67,7 +67,7 @@ where = ["."]
 include = ["garmin_health_data*"]
 
 [tool.setuptools.package-data]
-garmin_health_data = ["tables.ddl"]
+garmin_health_data = ["tables.ddl", "insights/views.sql"]
 
 [tool.autoflake]
 expand-star-imports = true
